@@ -13,6 +13,7 @@ from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError
 from aiogram.fsm.storage.memory import SimpleEventIsolation
 from storage import PostgresStorage
 import db, reports
+from backup import backup_loop
 from billing import *
 
 load_dotenv()
@@ -503,7 +504,7 @@ async def main():
     token=os.getenv('BOT_TOKEN','')
     if not token: raise RuntimeError('Set BOT_TOKEN (new token from BotFather)')
     await db.open_db()
-    worker=None; bot=None
+    worker=None; backup_worker=None; bot=None
     try:
         # Dedicated session-level lock prevents two polling workers for the same DB.
         async with db.pool.connection() as guard:
@@ -512,7 +513,7 @@ async def main():
             await guard.commit()
             try:
                 # Do not silently start with an empty database during migration.
-                if os.getenv('REQUIRE_IMPORT','1')=='1' and not await db.query('SELECT 1 FROM migration_imports LIMIT 1'):
+                if os.getenv('REQUIRE_IMPORT','0')=='1' and not await db.query('SELECT 1 FROM migration_imports LIMIT 1'):
                     raise RuntimeError('Import existing SQLite data first (README); for a new bot set REQUIRE_IMPORT=0')
                 bot=Bot(token,default=DefaultBotProperties(parse_mode='HTML'))
                 dp=Dispatcher(storage=PostgresStorage(),events_isolation=SimpleEventIsolation())
@@ -521,10 +522,12 @@ async def main():
                 await bot.set_my_commands([BotCommand(command='start',description='Особовий кабінет'),BotCommand(command='cancel',description='Скасувати поточну дію')])
                 await bot.delete_webhook(drop_pending_updates=False)
                 worker=asyncio.create_task(notification_loop(bot))
+                backup_worker=asyncio.create_task(backup_loop())
                 await dp.start_polling(bot,handle_as_tasks=False,allowed_updates=dp.resolve_used_update_types(),close_bot_session=False)
             finally:
-                if worker:
-                    worker.cancel(); await asyncio.gather(worker,return_exceptions=True)
+                tasks=[task for task in (worker,backup_worker) if task is not None]
+                for task in tasks: task.cancel()
+                if tasks: await asyncio.gather(*tasks,return_exceptions=True)
                 if bot: await bot.session.close()
                 await guard.execute('SELECT pg_advisory_unlock(600194)'); await guard.commit()
     finally: await db.close_db()
