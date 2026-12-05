@@ -1,0 +1,29 @@
+test_auth_error_not_missing (test_backup.BackupTests.test_auth_error_not_missing) ... ok
+test_backup_disabled (test_backup.BackupTests.test_backup_disabled) ... ok
+test_config_validation (test_backup.BackupTests.test_config_validation) ... ok
+test_daily_schedule (test_backup.BackupTests.test_daily_schedule) ... ok
+test_download_checksum_and_existing_file (test_backup.BackupTests.test_download_checksum_and_existing_file) ... ok
+test_dump_uses_matching_client_and_private_env (test_backup.BackupTests.test_dump_uses_matching_client_and_private_env) ... ok
+test_no_overwrite_bad_metadata (test_backup.BackupTests.test_no_overwrite_bad_metadata) ... ok
+test_no_upload_on_failed_dump (test_backup.BackupTests.test_no_upload_on_failed_dump) ... ok
+test_race_does_not_overwrite (test_backup.BackupTests.test_race_does_not_overwrite) ... ok
+test_retry_loop (test_backup.BackupTests.test_retry_loop) ... R2 backup failed: RuntimeError; retry in 10 minutes
+ok
+test_safe_error (test_backup.BackupTests.test_safe_error) ... ok
+test_upload_dedup_and_cleanup (test_backup.BackupTests.test_upload_dedup_and_cleanup) ... ok
+test_decimal_input (test_billing.BillingTests.test_decimal_input) ... ok
+test_import_snapshot (test_billing.BillingTests.test_import_snapshot) ... skipped 'Private SQLite snapshot excluded from repo'
+test_monthly_limit (test_billing.BillingTests.test_monthly_limit) ... ok
+test_repeated_readings (test_billing.BillingTests.test_repeated_readings) ... ok
+test_validation (test_billing.BillingTests.test_validation) ... ok
+test_transactional_flow (test_postgres.PostgresTests.test_transactional_flow) ... skipped 'TEST_DATABASE_URL not configured (disposable PostgreSQL required)'
+test_excel_and_pdf (test_reports.ReportsTest.test_excel_and_pdf) ... ok
+test_formula_protection (test_reports.ReportsTest.test_formula_protection) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.084s
+
+OK (skipped=2)
+
+Python compile: passed. Backup tests use mocked PostgreSQL subprocess and R2 API.
+Docker image build, actual PostgreSQL dump/restore and Railway/R2/Telegram live integration: NOT RUN (Docker, PostgreSQL server/client and live credentials unavailable).
